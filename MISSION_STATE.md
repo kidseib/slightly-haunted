@@ -4,10 +4,9 @@ Resumable state for a fresh agent with no conversation history.
 
 ## Current milestone
 
-**Phase 0 — complete.** The first APK is built in CI and published on the `v0.1`
-prerelease, and the gameplay fixes below are on `main` with 757 passing checks.
-The next release blocker is the dp retune named by the first audit, not another
-game.
+**Phase 0 — complete.** The APK is built in CI, published on `v0.1` and now the
+fixes are on `main` (`cdaaca6`) with 757 passing checks. The next release blocker
+is the dp retune named by the first audit, not another game.
 
 ## Environment facts (this workspace)
 
@@ -33,8 +32,8 @@ game.
 |---|---|---|
 | 47604119225 | 99ca090 | test job passed; APK job failed at `android-actions/setup-android` license step |
 | 47605004320 | 032ecee | test job passed; APK job failed at export-template install (4.7.2 has a top-level `templates/` layout) |
-| 47606176509 | ed882f7 | test and APK jobs passed; APK artifact uploaded |
-| `v0.1` tag | ed882f7 | APK asset on the prerelease (28.5 MB, debug-signed) |
+| 47606176509 | ed882f7 | test and APK jobs passed; APK artifact uploaded; `v0.1` asset published |
+| 47606914586 | bede471 | test and APK jobs passed with the first fixes and docs |
 
 ## Verified so far
 
@@ -43,10 +42,12 @@ game.
   points, wallet, catalog, game discovery, coloring page integrity and hit
   testing, synthesized audio, Water Sort structure and all 20 levels proved
   solvable, and a layout audit of hub buttons.
-- Test and APK jobs both pass in GitHub Actions; the APK can be downloaded.
-- The fixes on `main` (back, drafts, restore points, Music setting, room
-  backdrop, Water Sort undo/voice line, Monster Rush sparkle, grown-ups hold)
-  pass locally with 757 checks.
+- Test and APK jobs pass in GitHub Actions; the APK can be downloaded.
+- All first-fix changes are on `main`: Android back, confirm and grown-ups
+  overlays through Router, gallery drafts, restore points, Music setting, room
+  backdrop, Water Sort glyph undo and level voice line, Monster Rush sparkle,
+  grown-ups single hold. The suite covers the restore-point exclusion and the
+  level voice line; back, overlays and audio are code-reviewed, not unit-tested.
 
 ## Unverified (must not be claimed)
 
@@ -86,9 +87,9 @@ iteration), dead code cleanup, and stronger shop/confirm/gallery coverage.
 
 1. Retune the UI to real dp, with a shared screen scaffold and a 64 dp target,
    and make the layout audit compute dp from the real viewport.
-2. Install the `v0.1` APK on the target phone. Record real device
+2. Install the `v0.1.1` APK on the target phone. Record real device
    observations in this file: install, launch, touch targets, frame rate, audio
-   latency. Tag `v0.1.1` with the fixes once CI is green.
+   latency.
 3. Tune Monster Rush swipe/tap thresholds on the device.
 4. Next games: Monster Pets (pet room, no suffering), Block World (2D creative).
 5. Beat Lab: drag a character to a chosen pod, and add shop/confirm/gallery

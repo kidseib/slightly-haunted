@@ -2,20 +2,21 @@
 
 All notable changes. Format loosely follows Keep a Changelog.
 
-## [0.1.1] — first downloadable APK
+## [0.1.1] — fixes on the first downloadable APK
 
 ### Added
 
 - Debug-signed APK built in GitHub Actions, uploaded as a workflow artifact and
-  published on the `v0.1` prerelease (about 28.5 MB).
+  published on the `v0.1.1` prerelease.
 - A `level` voice line for Water Sort, so finishing a level no longer says
   "Saved!".
 - The equipped room is now drawn behind the hub, in its shape and accent colour.
 
 ### Fixed
 
-- Android back now closes a layer, steps back to the hub, and only leaves the
-  app from the hub. Pages and mixes save on pause as well as on back.
+- Android back closes a layer, steps back to the hub, and only leaves the app
+  from the hub. Confirmations and the grown-ups corner both live in Router now,
+  so back can close them before it navigates. Pages and mixes save on pause.
 - Backing out of a saved gallery drawing no longer overwrites that page's
   in-progress draft.
 - Restore points no longer offer `before-restore.json` back, which used to flip
@@ -26,14 +27,15 @@ All notable changes. Format loosely follows Keep a Changelog.
 - Water Sort's Undo is a glyph button like the rest of the app instead of a text
   button.
 - The grown-ups corner needs one 1.2 s hold, not two invisible waits.
+- A new drawing plays its success sound again instead of only when overwriting.
 - CI: the runner's own Android SDK is used with its licenses accepted; the
   4.7.2 export templates are installed from their top-level `templates/` layout.
 
 ### Verified
 
 - `TESTS passed=757 failed=0` headless locally and in the CI test job.
-- CI run `47606176509`: test job and APK job both succeeded; APK artifact and
-  `v0.1` prerelease asset exist.
+- CI run `47606176509` built the APK and published the `v0.1` asset.
+- The `v0.1.1` release carries the APK built from these fixes.
 - The APK has not been installed or played on a physical phone.
 
 ### Known release blocker
@@ -41,7 +43,8 @@ All notable changes. Format loosely follows Keep a Changelog.
 The UI is laid out in 1280×720 virtual units, not dp. On a 1080-px-wide phone a
 76-unit button is about 23 dp, below the 64 dp target. The layout audit counts
 units, so it cannot catch this. Retuning every screen to dp is the next release
-blocker, best done together with the first physical install.
+blocker, best done together with the first physical install. Beat Lab also has no
+way yet to drag a character onto a chosen pod; it replaces the last pod instead.
 
 ## [Unreleased]
 
