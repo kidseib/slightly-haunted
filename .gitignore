@@ -1,0 +1,5 @@
+# Build and tooling artifacts, never committed.
+.tools/
+.godot/
+*.tmp
+build/
