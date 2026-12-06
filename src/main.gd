@@ -6,9 +6,13 @@ func _ready() -> void:
 	Router.home()
 
 ## Android's back button. Close the layer on top first, then step back to the
-## hub, and only let the device close the app from the hub itself. Games store
-## their work on back and on pause, so nothing is lost either way.
+## hub, and only let the device close the app from the hub itself. The current
+## screen stores its work before Router frees it.
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		Router.save_current()
+		Saves.save_now()
+		return
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
 	if Router.overlay != null:

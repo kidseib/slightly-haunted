@@ -74,7 +74,14 @@ func go(script_path: String, id: String) -> void:
 	_apply_orientation(id)
 	screen_changed.emit(id)
 
+## Ask the current screen to store its work before it is freed. Games that
+## have unsaved drafts or mixes implement `save_before_leave`.
+func save_current() -> void:
+	if is_instance_valid(current) and current.has_method("save_before_leave"):
+		current.save_before_leave()
+
 func _clear() -> void:
+	save_current()
 	dismiss_overlay()
 	Voice.stop()
 	if is_instance_valid(current):

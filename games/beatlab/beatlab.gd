@@ -240,6 +240,11 @@ func _on_settings_changed(key: String) -> void:
 	else:
 		_stop_all()
 
+## Router calls this on pause and on Android back, so leaving never loses a
+## mix that is on the pods but not yet saved.
+func save_before_leave() -> void:
+	_save(false)
+
 func _load_args() -> void:
 	var args: Dictionary = Router.take_args()
 	var item: Variant = args.get("item", null)

@@ -30,13 +30,13 @@ func _ready() -> void:
 	body.add_theme_color_override("font_color", Palette.INK_SOFT)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(520, 0) * Settings.ui_scale()
-	body.text = "Slightly Haunted is a free, offline play app for children. " \
+	body.text = ("Slightly Haunted is a free, offline play app for children. " \
 		+ "There are no ads, no purchases, no accounts, no tracking and it never " \
 		+ "needs the internet. Nothing is locked behind waiting or lives.\n\n" \
 		+ "Everything a child makes is kept on this device, and updates keep it. " \
 		+ "Make a backup here before updating or moving to a new phone.\n\n" \
 		+ "Version %s. Art, music and characters are original and generated " \
-		+ "inside the app." % _version()
+		+ "inside the app.") % _version()
 	column.add_child(body)
 
 	var row := HBoxContainer.new()

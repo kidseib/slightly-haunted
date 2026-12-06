@@ -148,6 +148,11 @@ func _restore_draft() -> void:
 	if draft is Dictionary:
 		_paper.load_state(_page, draft.get("colors", {}), draft.get("strokes", []))
 
+## Router calls this on pause and on Android back, so leaving never loses
+## the page a child is colouring.
+func save_before_leave() -> void:
+	_store_draft()
+
 func _store_draft() -> void:
 	if _paper == null or _gallery:
 		return

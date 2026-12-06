@@ -32,6 +32,7 @@ func _run() -> void:
 	_test_synth()
 	_test_sort_structure()
 	_test_sort_puzzles()
+	await _test_grownups()
 	await _test_hub_layout()
 
 	# Leave the save in a clean default state for whoever runs next.
@@ -258,6 +259,31 @@ func _expected_colors(level: int) -> int:
 	if level <= 12:
 		return 5
 	return 6
+
+# --- grown-ups --------------------------------------------------------------
+
+func _test_grownups() -> void:
+	var panel := GrownUps.new()
+	panel.size = Vector2(1080, 1920)
+	add_child(panel)
+	await get_tree().process_frame
+	var labels: Array = []
+	_collect_labels(panel, labels)
+	var found := false
+	for label: Label in labels:
+		if not label.text.contains("Slightly Haunted"):
+			continue
+		found = true
+		_check("grownups.body_no_placeholder", not label.text.contains("%s"), label.text.substr(0, 120))
+	_check("grownups.body", found, str(labels.size()))
+	panel.queue_free()
+	await get_tree().process_frame
+
+func _collect_labels(node: Node, out: Array) -> void:
+	for child in node.get_children():
+		if child is Label:
+			out.append(child)
+	_collect_labels(child, out)
 
 # --- layout -----------------------------------------------------------------
 
