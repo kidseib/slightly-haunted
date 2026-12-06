@@ -4,10 +4,11 @@ Resumable state for a fresh agent with no conversation history.
 
 ## Current milestone
 
-**Phase 1 — five games, 872 checks.** `main` has 640-wide touch layout, quiet
-audio, a persistent Boo Crew run, and schema 2 saves. The APK for `v0.2.0` is
-built in CI. Nothing has been installed on a physical Android phone yet; that is
-the next acceptance step, not another game.
+**Phase 1 — five games, 893 checks.** `main` has 640-wide touch layout, quiet
+audio, a persistent Boo Crew run, and schema 2 saves. The `v0.2.0` APK is
+published and CI run `47613311435` passed all 893 checks on the tag. Nothing has
+been installed on a physical Android phone yet; that is the next acceptance step,
+not another game.
 
 ## Environment facts (this workspace)
 
@@ -35,19 +36,21 @@ the next acceptance step, not another game.
 | 47606914586 | bede471 | test and APK passed with the first fixes and docs |
 | 47607359543 | 17bd174 | test and APK passed; `v0.1.1` release published |
 | 47608520506 | a817aa1 | Build run started for `v0.1.2`; no published release |
+| 47612566829 | 1f6775e | test hung: the patch had tests but no Boo Crew files |
+| 47613311435 | 1d022fa | `passed=893 failed=0`; APK built; `v0.2.0` published |
 
 ## Releases
 
-- `v0.1.1` is the latest **published** prerelease. Its APK predates the
-  save-before-leave and grown-ups fixes.
-- `v0.1.2` is a tag only; the tag build did not produce a published release
-  and that generated APK is not the latest download.
-- `v0.2.0` is the release for this change: 640-wide touch, quiet audio, Boo
-  Crew and schema 2 saves. Its APK is built from the tag.
+- `v0.2.0` is the latest **published** prerelease: 640-wide touch, quiet
+  audio, Boo Crew, schema 2 saves and all five games. Its APK came from tag
+  build `47613311435`.
+- `v0.1.1` remains downloadable, but it predates the save-before-leave and
+  grown-ups fixes and the big touch layout.
+- `v0.1.2` is a tag only; the tag build did not produce a published release.
 
 ## Verified so far
 
-- Headless suite: **872 passed, 0 failed**.
+- Headless suite: **893 passed, 0 failed** locally and in the tag CI run.
 - Saves defaults, schema 1→2 migration, normalise, round-trip, restore points,
   wallet, catalog, game discovery.
 - Coloring pages and hit testing; synthesized audio; all 20 Water Sort levels
