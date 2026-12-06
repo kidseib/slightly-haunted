@@ -44,11 +44,12 @@ All notable changes. Format loosely follows Keep a Changelog.
 
 ### Verified
 
-- `TESTS passed=872 failed=0` headless locally.
+- `TESTS passed=893 failed=0` headless locally and on the tag in CI run `47613311435`.
 - The new checks cover Boo Crew's rules, real tap firing, pop and rescue
   growth, unique edge lanes, pause/resume of a run, 640-wide fitting, a
   ~65 dp target at 1080 px and 2.75 px/dp, and quiet audio constants.
-- The `v0.1.1` APK remains downloadable, but it predates every fix in this
+- The `v0.2.0` prerelease carries the APK built from this tag. The
+  `v0.1.1` APK remains downloadable, but it predates every fix in this
   section. The `v0.1.2` tag was created for the save-before-leave change; it
   never produced a published release.
 
