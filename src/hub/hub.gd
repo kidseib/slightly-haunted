@@ -1,0 +1,168 @@
+extends Control
+## The home screen. Lists every game it finds, shows the coins, and opens the
+## gallery, the cosmetics shelf and settings. It knows no game by name.
+
+const GALLERY := "res://src/hub/gallery.gd"
+const SHOP := "res://src/hub/shop.gd"
+const SETTINGS := "res://src/hub/settings_screen.gd"
+
+var _grid: GridContainer
+var _coins: Label
+var _mascot: Monster
+var _twinkle := 0.0
+var _stars: Array[Vector3] = []
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_make_stars()
+	_build()
+	Wallet.coins_changed.connect(_on_coins_changed)
+	_refresh_coins()
+	if not Games.all().is_empty():
+		Voice.line("hub")
+	resized.connect(_resize_grid)
+	_resize_grid()
+
+func _process(delta: float) -> void:
+	_twinkle += delta
+	queue_redraw()
+
+func _make_stars() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 90210
+	for i in 22:
+		_stars.append(Vector3(rng.randf(), rng.randf(), rng.randf_range(0.6, 1.6)))
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Palette.PAPER)
+	var unit := minf(size.x, size.y)
+	draw_circle(Vector2(size.x * 0.14, size.y * 0.16), unit * 0.36, Color(Palette.candy(3), 0.16))
+	draw_circle(Vector2(size.x * 0.88, size.y * 0.1), unit * 0.3, Color(Palette.candy(0), 0.14))
+	draw_circle(Vector2(size.x * 0.9, size.y * 0.94), unit * 0.34, Color(Palette.candy(2), 0.14))
+	var twinkle := 0.0 if Settings.reduced_motion() else _twinkle
+	for star: Vector3 in _stars:
+		var pos := Vector2(star.x * size.x, star.y * size.y)
+		var pulse := 0.6 + 0.4 * sin(twinkle * star.z + star.x * 10.0)
+		var color := Color(Palette.VIOLET, 0.16 * pulse)
+		Glyphs.star(self, pos, 6.0 * star.z, color, 4)
+
+func _build() -> void:
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var pad := int(20 * Settings.ui_scale())
+	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		margin.add_theme_constant_override(side, pad)
+	add_child(margin)
+
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", int(16 * Settings.ui_scale()))
+	margin.add_child(column)
+	column.add_child(_build_header())
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
+
+	_grid = GridContainer.new()
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_grid.add_theme_constant_override("h_separation", 16)
+	_grid.add_theme_constant_override("v_separation", 16)
+	scroll.add_child(_grid)
+	_fill_grid()
+
+func _build_header() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+
+	_mascot = Monster.new()
+	_mascot.skin = Catalog.skin_color()
+	_mascot.hat = Catalog.worn_id("hat")
+	_mascot.custom_minimum_size = Vector2(104, 104) * Settings.ui_scale()
+	_mascot.tooltip_text = ""
+	_mascot.tapped.connect(_on_mascot)
+	row.add_child(_mascot)
+
+	var titles := VBoxContainer.new()
+	titles.add_theme_constant_override("separation", 0)
+	titles.alignment = BoxContainer.ALIGNMENT_CENTER
+	var title := Kit.label("Slightly Haunted", int(34 * Settings.ui_scale()), Palette.INK)
+	title.add_theme_constant_override("outline_size", 0)
+	titles.add_child(title)
+	titles.add_child(Kit.label("pick something fun", int(17 * Settings.ui_scale()), Palette.INK_SOFT))
+	row.add_child(titles)
+
+	row.add_child(Kit.spacer())
+
+	var coins := Kit.panel(Palette.CREAM, 28)
+	var coins_row := HBoxContainer.new()
+	coins_row.add_theme_constant_override("separation", 8)
+	var coin_icon := GlyphIcon.new()
+	coin_icon.glyph = "coin"
+	coin_icon.color = Palette.CARD
+	coin_icon.custom_minimum_size = Vector2(36, 36) * Settings.ui_scale()
+	coins_row.add_child(coin_icon)
+	_coins = Kit.label("0", int(26 * Settings.ui_scale()), Palette.INK)
+	coins_row.add_child(_coins)
+	coins.add_child(coins_row)
+	row.add_child(coins)
+
+	var gallery := RoundButton.new()
+	gallery.glyph = "gallery"
+	gallery.accent = Palette.candy(3)
+	gallery.glyph_color = Palette.INK
+	gallery.pressed.connect(func() -> void: Router.go(GALLERY, "gallery"))
+	row.add_child(gallery)
+
+	var shop := RoundButton.new()
+	shop.glyph = "shop"
+	shop.accent = Palette.candy(0)
+	shop.glyph_color = Palette.INK
+	shop.pressed.connect(func() -> void: Router.go(SHOP, "shop"))
+	row.add_child(shop)
+
+	var gear := RoundButton.new()
+	gear.glyph = "gear"
+	gear.accent = Palette.SOFT
+	gear.glyph_color = Palette.VIOLET_DEEP
+	gear.pressed.connect(func() -> void: Router.go(SETTINGS, "settings"))
+	row.add_child(gear)
+	return row
+
+func _fill_grid() -> void:
+	for child in _grid.get_children():
+		_grid.remove_child(child)
+		child.queue_free()
+	for game: Variant in Games.all():
+		var card := GameCard.new()
+		card.title = String(game.get("title"))
+		card.subtitle = String(game.get("subtitle"))
+		card.accent = game.get("accent")
+		card.glyph_name = String(game.get("icon"))
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.pressed.connect(func() -> void: _open(game))
+		_grid.add_child(card)
+
+func _resize_grid() -> void:
+	if _grid == null:
+		return
+	_grid.columns = clampi(int(size.x / (260.0 * Settings.ui_scale())), 2, 5)
+
+func _open(game: Variant) -> void:
+	Audio.play_sfx("whoosh")
+	Router.open_game(game)
+
+func _on_mascot() -> void:
+	Voice.say("Boo! Pick a game!")
+	_mascot.mood = "surprised"
+	await get_tree().create_timer(0.6).timeout
+	if is_instance_valid(_mascot):
+		_mascot.mood = "happy"
+
+func _refresh_coins() -> void:
+	if _coins != null:
+		_coins.text = str(Wallet.total())
+
+func _on_coins_changed(total: int, _delta: int, _reason: String) -> void:
+	if _coins != null:
+		_coins.text = str(total)
