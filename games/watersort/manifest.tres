@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GameManifest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/core/game_manifest.gd" id="1_manifest"]
+
+[resource]
+script = ExtResource("1_manifest")
+id = "watersort"
+title = "Water Sort"
+subtitle = "Pour the colours"
+accent = Color(0.494118, 0.878431, 0.760784, 1)
+icon = "tube"
+order = 30
+scene_path = "res://games/watersort/watersort.gd"
+orientation = "portrait"

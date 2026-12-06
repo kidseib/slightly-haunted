@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GameManifest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/core/game_manifest.gd" id="1_manifest"]
+
+[resource]
+script = ExtResource("1_manifest")
+id = "monsterrun"
+title = "Monster Rush"
+subtitle = "Swipe and run"
+accent = Color(1, 0.690196, 0.341176, 1)
+icon = "runner"
+order = 40
+scene_path = "res://games/monsterrun/monsterrun.gd"
+orientation = "landscape"
