@@ -166,9 +166,10 @@ func _collect(at: Vector2) -> void:
 	Wallet.add(1, "monsterrun:coin")
 	Audio.play_sfx("coin", randf_range(0.95, 1.3))
 	var sparkle := Sparkle.new()
+	add_child(sparkle)
+	# Sparkle sizes itself in _ready, so place it after adding it.
 	sparkle.position = at - sparkle.size * 0.5
 	sparkle.modulate = Palette.candy(1)
-	add_child(sparkle)
 	if _coin_label != null:
 		_coin_label.text = str(_coins)
 

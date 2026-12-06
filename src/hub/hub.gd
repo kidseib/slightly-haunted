@@ -35,6 +35,7 @@ func _make_stars() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.PAPER)
+	_draw_room()
 	var unit := minf(size.x, size.y)
 	draw_circle(Vector2(size.x * 0.14, size.y * 0.16), unit * 0.36, Color(Palette.candy(3), 0.16))
 	draw_circle(Vector2(size.x * 0.88, size.y * 0.1), unit * 0.3, Color(Palette.candy(0), 0.14))
@@ -45,6 +46,38 @@ func _draw() -> void:
 		var pulse := 0.6 + 0.4 * sin(twinkle * star.z + star.x * 10.0)
 		var color := Color(Palette.VIOLET, 0.16 * pulse)
 		Glyphs.star(self, pos, 6.0 * star.z, color, 4)
+
+## The equipped room is the hub's own backdrop: every room a child buys is
+## visible here immediately, in its shape and accent colour.
+func _draw_room() -> void:
+	var room := Catalog.worn("room")
+	if room.is_empty():
+		return
+	var accent := Color.from_string(String(room.get("accent", "#ffd9c0")), Color("#ffd9c0"))
+	var floor_y := size.y * 0.72
+	draw_rect(Rect2(Vector2(0, floor_y), Vector2(size.x, size.y - floor_y)), accent)
+	draw_rect(Rect2(Vector2(0, floor_y), Vector2(size.x, 4.0)), Color(accent.darkened(0.15), 0.5))
+	var unit := minf(size.x, size.y)
+	match String(room.get("shape", "cozy")):
+		"garden":
+			for i in 6:
+				var x := size.x * (0.08 + 0.16 * i)
+				draw_circle(Vector2(x, floor_y - 16.0), unit * 0.02, Color("#7ec98f"))
+				draw_line(Vector2(x, floor_y + 8.0), Vector2(x, floor_y - 16.0), Color("#5aa86d"), 3.0)
+		"spooky":
+			for i in 5:
+				Glyphs.star(self, Vector2(size.x * (0.1 + 0.2 * i), size.y * 0.24), unit * 0.018, Color(accent.lightened(0.4), 0.5), 4)
+			draw_circle(Vector2(size.x * 0.78, size.y * 0.18), unit * 0.06, Color("#fff2b8"))
+		"moon":
+			draw_circle(Vector2(size.x * 0.8, size.y * 0.16), unit * 0.07, Color("#fff4c9"))
+			for i in 4:
+				draw_circle(Vector2(size.x * (0.14 + 0.2 * i), size.y * 0.82), unit * 0.03, Color(accent.darkened(0.2), 0.35))
+		"kitchen":
+			for i in 8:
+				var x := size.x * (0.06 + 0.11 * i)
+				draw_line(Vector2(x, floor_y + 6.0), Vector2(x, size.y - 6.0), Color(accent.darkened(0.12), 0.35), 2.0)
+		_:
+			draw_circle(Vector2(size.x * 0.18, size.y * 0.3), unit * 0.22, Color(accent.lightened(0.4), 0.35))
 
 func _build() -> void:
 	var margin := MarginContainer.new()

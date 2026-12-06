@@ -14,6 +14,7 @@ func _ready() -> void:
 
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", Kit.box(Palette.PAPER, 28))
+	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.custom_minimum_size = Vector2(560, 0) * Settings.ui_scale()
 	add_child(panel)
 
@@ -21,7 +22,8 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 14)
 	panel.add_child(column)
 
-	column.add_child(Kit.label("For grown-ups", int(28 * Settings.ui_scale()), Palette.INK))
+	var title := Kit.label("For grown-ups", int(28 * Settings.ui_scale()), Palette.INK)
+	column.add_child(title)
 
 	var body := Label.new()
 	body.add_theme_font_size_override("font_size", int(17 * Settings.ui_scale()))

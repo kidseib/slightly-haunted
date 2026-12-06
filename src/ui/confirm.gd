@@ -9,7 +9,7 @@ static func ask(parent: Control, text: String, on_yes: Callable) -> void:
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.z_index = 300
-	parent.add_child(layer)
+	Router.open_overlay(layer)
 
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", Kit.box(Palette.PAPER, 30))
@@ -31,18 +31,19 @@ static func ask(parent: Control, text: String, on_yes: Callable) -> void:
 	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	no.pressed.connect(func() -> void:
 		Audio.play_sfx("tap")
-		layer.queue_free()
+		Router.dismiss_overlay()
 	)
 	row.add_child(no)
 	var yes := Kit.big_button("Yes", Palette.candy(2))
 	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	yes.pressed.connect(func() -> void:
 		Audio.play_sfx("success")
-		layer.queue_free()
+		Router.dismiss_overlay()
 		on_yes.call()
 	)
 	row.add_child(yes)
 	column.add_child(row)
 	panel.position = Vector2.ZERO
-	await parent.get_tree().process_frame
-	panel.position = (parent.size - panel.size) * 0.5
+	await layer.get_tree().process_frame
+	if is_instance_valid(layer):
+		panel.position = (Router.host.size - panel.size) * 0.5

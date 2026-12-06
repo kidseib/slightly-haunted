@@ -2,23 +2,11 @@ extends Control
 ## Settings, all optional. Nothing here gates play. The grown-ups corner is
 ## behind a long press so a child never lands in it by accident.
 
-const GROWN_HOLD := 1.2
-
 var _rows: Array = []
-var _grown_hold := 0.0
-var _grown_held := false
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build()
-
-func _process(delta: float) -> void:
-	if not _grown_held:
-		return
-	_grown_hold += delta
-	if _grown_hold > GROWN_HOLD:
-		_grown_held = false
-		_open_grownups()
 
 func _build() -> void:
 	var background := Background.new()
@@ -52,21 +40,18 @@ func _build() -> void:
 	top.add_child(filler)
 	column.add_child(top)
 
-	column.add_child(_row("Sounds", "speaker", "sound"))
-	column.add_child(_row("Music", "music", "music"))
-	column.add_child(_row("Talking", "speaker", "voice"))
-	column.add_child(_row("Calm motion", "sparkle", "reduced_motion"))
-	column.add_child(_row("Bigger buttons", "blocks", "big_ui"))
+	column.add_child(_row("sound", "Sounds", "speaker", "sound"))
+	column.add_child(_row("music", "Music", "music", "music"))
+	column.add_child(_row("voice", "Talking", "speaker", "voice"))
+	column.add_child(_row("reduced_motion", "Calm motion", "sparkle", "reduced_motion"))
+	column.add_child(_row("big_ui", "Bigger buttons", "blocks", "big_ui"))
 
 	column.add_child(Kit.spacer())
 	var grown := GrownRow.new()
-	grown.held_long.connect(func() -> void:
-		_grown_held = true
-		_grown_hold = 0.0
-	)
+	grown.held_long.connect(_open_grownups)
 	column.add_child(grown)
 
-func _row(label: String, icon: String, key: String) -> Control:
+func _row(title: String, label: String, icon: String, key: String) -> Control:
 	var panel := Kit.panel(Palette.CARD, 24)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -92,9 +77,8 @@ func _row(label: String, icon: String, key: String) -> Control:
 func _open_grownups() -> void:
 	Audio.play_sfx("success")
 	var panel := GrownUps.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	panel.closed.connect(func() -> void: panel.queue_free())
-	add_child(panel)
+	panel.closed.connect(Router.dismiss_overlay)
+	Router.open_overlay(panel)
 
 
 class Background:
@@ -133,17 +117,18 @@ class Switch:
 class GrownRow:
 	extends Button
 	signal held_long
+	signal released
 
 	var _time := 0.0
 	var _holding := false
-
-	const HOLD := 1.2
 
 	func _ready() -> void:
 		flat = true
 		focus_mode = Control.FOCUS_NONE
 		custom_minimum_size = Vector2(0, 64.0 * Settings.ui_scale())
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+	const HOLD := 1.2
 
 	func _process(delta: float) -> void:
 		if not _holding:
@@ -152,7 +137,9 @@ class GrownRow:
 		if _time > HOLD:
 			_holding = false
 			held_long.emit()
-		queue_redraw()
+			queue_redraw()
+		else:
+			queue_redraw()
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventScreenTouch:
@@ -166,7 +153,8 @@ class GrownRow:
 
 	func _draw() -> void:
 		var font := get_theme_default_font()
-		draw_string(font, Vector2(0, size.y * 0.62), "For grown-ups: press and hold", HORIZONTAL_ALIGNMENT_CENTER, size.x, int(17 * Settings.ui_scale()), Palette.INK_SOFT)
+		var color := Palette.INK_SOFT
+		draw_string(font, Vector2(0, size.y * 0.62), "For grown-ups: press and hold", HORIZONTAL_ALIGNMENT_CENTER, size.x, int(17 * Settings.ui_scale()), color)
 		if _holding:
 			var progress := clampf(_time / HOLD, 0.0, 1.0)
 			draw_line(Vector2(size.x * 0.2, size.y - 6.0), Vector2(size.x * 0.8, size.y - 6.0), Palette.candy(4), 4.0)

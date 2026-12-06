@@ -98,8 +98,10 @@ func _build() -> void:
 	var tools := HBoxContainer.new()
 	tools.alignment = BoxContainer.ALIGNMENT_CENTER
 	tools.add_theme_constant_override("separation", int(12 * Settings.ui_scale()))
-	var undo := Kit.big_button("Undo", Palette.CREAM)
-	undo.custom_minimum_size = Vector2(150, 70) * Settings.ui_scale()
+	var undo := RoundButton.new()
+	undo.glyph = "undo"
+	undo.accent = Palette.CREAM
+	undo.glyph_color = Palette.INK_SOFT
 	undo.pressed.connect(_undo)
 	tools.add_child(undo)
 	column.add_child(tools)
@@ -213,7 +215,7 @@ func _complete() -> void:
 		return
 	_busy = true
 	Audio.play_sfx("success")
-	Voice.line("saved")
+	Voice.line("level")
 	var first := not _cleared.has(_level)
 	Wallet.add(LEVEL_COINS, "watersort:level")
 	Toast.pop(self, "+%d" % LEVEL_COINS, Palette.VIOLET_DEEP)
@@ -221,7 +223,7 @@ func _complete() -> void:
 		_cleared.append(_level)
 		Wallet.add(FIRST_TIME_BONUS, "watersort:first")
 		Saves.ns("watersort")["cleared"] = _cleared
-		Saves.ns("watersort")["level"] = mini(_level + 1, LEVELS.size() - 1)
+	Saves.ns("watersort")["level"] = mini(_level + 1, LEVELS.size() - 1)
 	Saves.mark_dirty()
 	await get_tree().create_timer(0.9).timeout
 	if not is_inside_tree():

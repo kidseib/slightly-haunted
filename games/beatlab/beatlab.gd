@@ -34,6 +34,7 @@ func _ready() -> void:
 	_build_audio()
 	_build()
 	_load_args()
+	Settings.changed.connect(_on_settings_changed)
 	Voice.line("beatlab")
 
 func _exit_tree() -> void:
@@ -76,7 +77,8 @@ func _build() -> void:
 	)
 	top.add_child(back)
 	top.add_child(Kit.spacer())
-	top.add_child(Kit.label("Beat Lab", int(28 * Settings.ui_scale()), Palette.INK))
+	var title := Kit.label("Beat Lab", int(28 * Settings.ui_scale()), Palette.INK)
+	top.add_child(title)
 	top.add_child(Kit.spacer())
 	_save_button = RoundButton.new()
 	_save_button.glyph = "save"
@@ -136,6 +138,7 @@ func _build_tray() -> void:
 		_chips.append(chip)
 
 func _apply_visuals() -> void:
+	var spooky_skin := Palette.candy(4) if _spooky else Color("#f7f1ff")
 	for i in _pods.size():
 		_pods[i].character = _chips_on_pods[i]
 		_pods[i].spooky = _spooky
@@ -199,6 +202,11 @@ func _stream_for(id: String) -> AudioStreamWAV:
 func _apply_streams() -> void:
 	_pending = false
 	_running = false
+	# A parent can switch music off; the lab then goes quiet, and back on
+	# starts the saved pods again at the next bar.
+	if not Settings.music_on():
+		_stop_all()
+		return
 	for i in PODS:
 		var player := _players[i]
 		player.stop()
@@ -216,12 +224,21 @@ func _stop_all() -> void:
 		player.stop()
 
 func _process(delta: float) -> void:
-	if not _running:
+	if not _running or not Settings.music_on():
 		return
 	var before := _position
 	_position = fmod(_position + delta, Synth.loop_seconds())
 	if _pending and _position < before:
 		_apply_streams()
+
+func _on_settings_changed(key: String) -> void:
+	if key != "music":
+		return
+	_pending = true
+	if Settings.music_on():
+		_apply_streams()
+	else:
+		_stop_all()
 
 func _load_args() -> void:
 	var args: Dictionary = Router.take_args()

@@ -248,7 +248,7 @@ func _save() -> void:
 	else:
 		Saves.mark_dirty()
 		Saves.save_now()
-		Audio.play_sfx("success")
+	Audio.play_sfx("success")
 	Voice.line("saved")
 	if not existing and _rewards < REWARD_LIMIT:
 		_rewards += 1
