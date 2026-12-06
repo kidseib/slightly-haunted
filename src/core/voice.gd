@@ -37,6 +37,7 @@ const LINES := {
 	"watersort": "Tap a tube, then tap another tube.",
 	"monsterrun": "Swipe to move.",
 	"saved": "Saved! You can find it in your gallery.",
+	"level": "You finished it! Here comes another one.",
 	"coins": "You earned coins.",
 	"shop": "Coins buy new hats and colours.",
 	"gallery": "Everything you made is here.",

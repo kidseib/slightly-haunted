@@ -13,6 +13,9 @@ var _mode_button: RoundButton
 var _page := 0
 var _ink := 0
 var _ref := ""
+## True while a saved gallery drawing is open. A draft belongs to the fresh
+## pages, so a gallery drawing never overwrites a page's in-progress draft.
+var _gallery := false
 var _rewards := 0
 
 func _ready() -> void:
@@ -130,6 +133,7 @@ func _load_args() -> void:
 		for item: Dictionary in Saves.gallery():
 			if String(item.get("ref", "")) == String(args["ref"]):
 				_ref = String(args["ref"])
+				_gallery = true
 				_page = int(item.get("page", 0))
 				_paper.load_state(_page, item.get("colors", {}), item.get("strokes", []))
 				_page_label.text = ColoringPages.names()[_page]
@@ -145,7 +149,7 @@ func _restore_draft() -> void:
 		_paper.load_state(_page, draft.get("colors", {}), draft.get("strokes", []))
 
 func _store_draft() -> void:
-	if _paper == null:
+	if _paper == null or _gallery:
 		return
 	var state := Saves.ns("coloring")
 	var drafts: Dictionary = state.get("drafts", {})
@@ -154,7 +158,9 @@ func _store_draft() -> void:
 	Saves.mark_dirty()
 
 func _turn(direction: int) -> void:
-	_store_draft()
+	if not _gallery:
+		_store_draft()
+	_gallery = false
 	_page = posmod(_page + direction, ColoringPages.COUNT)
 	_page_label.text = ColoringPages.names()[_page]
 	_rewards = 0
@@ -242,7 +248,7 @@ func _save() -> void:
 	else:
 		Saves.mark_dirty()
 		Saves.save_now()
-	Audio.play_sfx("success")
+		Audio.play_sfx("success")
 	Voice.line("saved")
 	if not existing and _rewards < REWARD_LIMIT:
 		_rewards += 1

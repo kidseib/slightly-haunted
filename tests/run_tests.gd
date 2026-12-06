@@ -25,6 +25,7 @@ func _run() -> void:
 	_test_wallet()
 	_test_catalog()
 	_test_save_round_trip()
+	_test_saves_backups()
 	await _test_games()
 	_test_coloring_pages()
 	_test_coloring_render()
@@ -134,6 +135,22 @@ func _test_save_round_trip() -> void:
 	Saves.data = real
 	Saves.save_now()
 
+func _test_saves_backups() -> void:
+	var real := Saves.data
+	Saves.data = Saves.default_data()
+	Saves.make_backup()
+	var sentinel := "%s/before-restore.json" % Saves.BACKUP_DIR
+	var file := FileAccess.open(sentinel, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(Saves.default_data()))
+		file.close()
+	var found := Saves.backups()
+	_check("backups.not_empty", not found.is_empty(), str(found.size()))
+	_check("backups.excludes_before_restore", not found.has("before-restore.json"), str(found))
+	DirAccess.remove_absolute(sentinel)
+	Saves.data = real
+	Saves.save_now()
+
 # --- games -----------------------------------------------------------------
 
 func _test_games() -> void:
@@ -155,6 +172,7 @@ func _test_games() -> void:
 
 func _test_coloring_pages() -> void:
 	_check("coloring.count", ColoringPages.COUNT == 8)
+	_check("voice.level_line", String(Voice.LINES.get("level", "")).length() > 0)
 	_check("coloring.names", ColoringPages.names().size() == ColoringPages.COUNT)
 	for index in ColoringPages.COUNT:
 		var regions: Array = ColoringPages.regions(index)

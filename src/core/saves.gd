@@ -205,8 +205,13 @@ func backups() -> Array:
 	if dir == null:
 		return found
 	for name in dir.get_files():
-		if String(name).ends_with(".json"):
-			found.append(String(name))
+		if not String(name).ends_with(".json"):
+			continue
+		# before-restore.json is the state that a restore replaced, not a
+		# restore point. Offering it back would just flip the same restore.
+		if String(name) == "before-restore.json":
+			continue
+		found.append(String(name))
 	found.sort()
 	return found
 

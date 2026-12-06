@@ -9,6 +9,9 @@ const HUB := "res://src/hub/hub.gd"
 var host: Control
 var current: Control
 var current_id := ""
+## A full-screen layer above the current screen: a confirmation or the
+## grown-ups corner. Back closes it before anything else.
+var overlay: Control
 var _pending_args: Dictionary = {}
 
 func attach(node: Control) -> void:
@@ -17,6 +20,20 @@ func attach(node: Control) -> void:
 func home() -> void:
 	_pending_args = {}
 	go(HUB, "hub")
+
+## Layers added here stretch over the host and never change the screen.
+func open_overlay(node: Control) -> void:
+	dismiss_overlay()
+	if host == null:
+		return
+	node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	host.add_child(node)
+	overlay = node
+
+func dismiss_overlay() -> void:
+	if is_instance_valid(overlay):
+		overlay.queue_free()
+	overlay = null
 
 func open_game(manifest: Variant) -> void:
 	if manifest == null:
@@ -58,6 +75,7 @@ func go(script_path: String, id: String) -> void:
 	screen_changed.emit(id)
 
 func _clear() -> void:
+	dismiss_overlay()
 	Voice.stop()
 	if is_instance_valid(current):
 		if current.get_parent() == host:
