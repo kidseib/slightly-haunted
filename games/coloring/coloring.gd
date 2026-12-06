@@ -95,9 +95,13 @@ func _build_tools() -> Control:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", int(8 * Settings.ui_scale()))
 
-	var swatches := HBoxContainer.new()
-	swatches.alignment = BoxContainer.ALIGNMENT_CENTER
-	swatches.add_theme_constant_override("separation", int(6 * Settings.ui_scale()))
+	# Five big swatches per row: ten colours are all one comfortable
+	# thumb-width, and nothing runs off the 640-wide phone canvas.
+	var swatches := GridContainer.new()
+	swatches.columns = 5
+	swatches.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	swatches.add_theme_constant_override("h_separation", int(8 * Settings.ui_scale()))
+	swatches.add_theme_constant_override("v_separation", int(8 * Settings.ui_scale()))
 	for i in 10:
 		var swatch := Swatch.new()
 		swatch.fill = Palette.candy(i) if i < 8 else (Color.WHITE if i == 8 else Palette.INK)
@@ -270,7 +274,7 @@ class Swatch:
 		flat = true
 		focus_mode = Control.FOCUS_NONE
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var side := 52.0 * Settings.ui_scale()
+		var side := 92.0 * Settings.ui_scale()
 		custom_minimum_size = Vector2(side, side)
 		pivot_offset = Vector2(side, side) * 0.5
 		button_down.connect(_down)

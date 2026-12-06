@@ -76,16 +76,22 @@ func _build() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", int(12 * Settings.ui_scale()))
+	scroll.add_child(content)
 	_grid = GridContainer.new()
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(_grid)
+	content.add_child(_grid)
 
+	# The buy button scrolls with the shelf. On a 640x360 phone the fixed
+	# header and tabs leave too little height for a pinned footer.
 	_buy = Kit.big_button("Get it", Palette.candy(1))
 	_buy.visible = false
 	_buy.pressed.connect(_confirm_buy)
-	column.add_child(_buy)
+	content.add_child(_buy)
 	_show_kind(_kind)
 	resized.connect(_resize)
 	_resize()
@@ -137,6 +143,7 @@ func _confirm_buy() -> void:
 			_selected = ""
 			_buy.visible = false
 	)
+
 
 func _refresh_preview() -> void:
 	if _preview != null:

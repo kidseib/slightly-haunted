@@ -20,9 +20,15 @@ func _build() -> void:
 		margin.add_theme_constant_override(side, pad)
 	add_child(margin)
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	margin.add_child(scroll)
+
 	var column := VBoxContainer.new()
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", int(12 * Settings.ui_scale()))
-	margin.add_child(column)
+	scroll.add_child(column)
 
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
@@ -40,6 +46,7 @@ func _build() -> void:
 	top.add_child(filler)
 	column.add_child(top)
 
+	column.add_child(_row("quiet", "Soft sounds", "speaker", "quiet"))
 	column.add_child(_row("sound", "Sounds", "speaker", "sound"))
 	column.add_child(_row("music", "Music", "music", "music"))
 	column.add_child(_row("voice", "Talking", "speaker", "voice"))
@@ -100,7 +107,7 @@ class Switch:
 	func _ready() -> void:
 		flat = true
 		focus_mode = Control.FOCUS_NONE
-		custom_minimum_size = Vector2(96, 56) * Settings.ui_scale()
+		custom_minimum_size = Vector2(124, 92) * Settings.ui_scale()
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 	func _draw() -> void:
@@ -125,7 +132,7 @@ class GrownRow:
 	func _ready() -> void:
 		flat = true
 		focus_mode = Control.FOCUS_NONE
-		custom_minimum_size = Vector2(0, 64.0 * Settings.ui_scale())
+		custom_minimum_size = Vector2(0, 92.0 * Settings.ui_scale())
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 	const HOLD := 1.2

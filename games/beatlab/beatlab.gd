@@ -13,7 +13,7 @@ const REWARD_LIMIT := 3
 var _players: Array[AudioStreamPlayer] = []
 var _pods: Array = []
 var _chips: Array = []
-var _pods_row: HBoxContainer
+var _pods_row: GridContainer
 var _tray: GridContainer
 var _save_button: RoundButton
 var _spooky := false
@@ -45,7 +45,7 @@ func _build_audio() -> void:
 	for i in PODS:
 		var player := AudioStreamPlayer.new()
 		player.bus = "Master"
-		player.volume_db = -8.0
+		player.volume_db = -14.0
 		add_child(player)
 		_players.append(player)
 
@@ -88,9 +88,11 @@ func _build() -> void:
 	top.add_child(_save_button)
 	column.add_child(top)
 
-	_pods_row = HBoxContainer.new()
-	_pods_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_pods_row.add_theme_constant_override("separation", int(6 * Settings.ui_scale()))
+	_pods_row = GridContainer.new()
+	_pods_row.columns = 4
+	_pods_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_pods_row.add_theme_constant_override("h_separation", int(8 * Settings.ui_scale()))
+	_pods_row.add_theme_constant_override("v_separation", int(8 * Settings.ui_scale()))
 	for i in PODS:
 		var pod := Pod.new()
 		pod.index = i
@@ -118,7 +120,7 @@ func _build() -> void:
 
 	column.add_child(Kit.spacer())
 	_tray = GridContainer.new()
-	_tray.columns = 6
+	_tray.columns = 5
 	_tray.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tray.add_theme_constant_override("h_separation", int(8 * Settings.ui_scale()))
 	_tray.add_theme_constant_override("v_separation", int(8 * Settings.ui_scale()))
@@ -318,7 +320,7 @@ class Pod:
 	func _ready() -> void:
 		flat = true
 		focus_mode = Control.FOCUS_NONE
-		var side := 84.0 * Settings.ui_scale()
+		var side := 92.0 * Settings.ui_scale()
 		custom_minimum_size = Vector2(side, side)
 		pivot_offset = Vector2(side, side) * 0.5
 
@@ -359,7 +361,7 @@ class Chip:
 	func _ready() -> void:
 		flat = true
 		focus_mode = Control.FOCUS_NONE
-		var side := 62.0 * Settings.ui_scale()
+		var side := 92.0 * Settings.ui_scale()
 		custom_minimum_size = Vector2(side, side)
 		pivot_offset = Vector2(side, side) * 0.5
 		button_down.connect(func() -> void:

@@ -105,13 +105,18 @@ func _build() -> void:
 	_fill_grid()
 
 func _build_header() -> Control:
+	# Two short rows instead of one crowded line: big fingers get the side
+	# buttons at the bottom and the title never squeezes a touch target.
+	var header := VBoxContainer.new()
+	header.add_theme_constant_override("separation", int(10 * Settings.ui_scale()))
+
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	row.add_theme_constant_override("separation", 12)
 
 	_mascot = Monster.new()
 	_mascot.skin = Catalog.skin_color()
 	_mascot.hat = Catalog.worn_id("hat")
-	_mascot.custom_minimum_size = Vector2(104, 104) * Settings.ui_scale()
+	_mascot.custom_minimum_size = Vector2(100, 100) * Settings.ui_scale()
 	_mascot.tooltip_text = ""
 	_mascot.tapped.connect(_on_mascot)
 	row.add_child(_mascot)
@@ -119,10 +124,10 @@ func _build_header() -> Control:
 	var titles := VBoxContainer.new()
 	titles.add_theme_constant_override("separation", 0)
 	titles.alignment = BoxContainer.ALIGNMENT_CENTER
-	var title := Kit.label("Slightly Haunted", int(34 * Settings.ui_scale()), Palette.INK)
+	var title := Kit.label("Slightly Haunted", int(32 * Settings.ui_scale()), Palette.INK)
 	title.add_theme_constant_override("outline_size", 0)
 	titles.add_child(title)
-	titles.add_child(Kit.label("pick something fun", int(17 * Settings.ui_scale()), Palette.INK_SOFT))
+	titles.add_child(Kit.label("certified spooky fun", int(16 * Settings.ui_scale()), Palette.INK_SOFT))
 	row.add_child(titles)
 
 	row.add_child(Kit.spacer())
@@ -133,34 +138,40 @@ func _build_header() -> Control:
 	var coin_icon := GlyphIcon.new()
 	coin_icon.glyph = "coin"
 	coin_icon.color = Palette.CARD
-	coin_icon.custom_minimum_size = Vector2(36, 36) * Settings.ui_scale()
+	coin_icon.custom_minimum_size = Vector2(34, 34) * Settings.ui_scale()
 	coins_row.add_child(coin_icon)
 	_coins = Kit.label("0", int(26 * Settings.ui_scale()), Palette.INK)
 	coins_row.add_child(_coins)
 	coins.add_child(coins_row)
 	row.add_child(coins)
+	header.add_child(row)
+
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", int(16 * Settings.ui_scale()))
+	actions.add_child(Kit.spacer())
 
 	var gallery := RoundButton.new()
 	gallery.glyph = "gallery"
 	gallery.accent = Palette.candy(3)
 	gallery.glyph_color = Palette.INK
 	gallery.pressed.connect(func() -> void: Router.go(GALLERY, "gallery"))
-	row.add_child(gallery)
+	actions.add_child(gallery)
 
 	var shop := RoundButton.new()
 	shop.glyph = "shop"
 	shop.accent = Palette.candy(0)
 	shop.glyph_color = Palette.INK
 	shop.pressed.connect(func() -> void: Router.go(SHOP, "shop"))
-	row.add_child(shop)
+	actions.add_child(shop)
 
 	var gear := RoundButton.new()
 	gear.glyph = "gear"
 	gear.accent = Palette.SOFT
 	gear.glyph_color = Palette.VIOLET_DEEP
 	gear.pressed.connect(func() -> void: Router.go(SETTINGS, "settings"))
-	row.add_child(gear)
-	return row
+	actions.add_child(gear)
+	header.add_child(actions)
+	return header
 
 func _fill_grid() -> void:
 	for child in _grid.get_children():
@@ -179,7 +190,7 @@ func _fill_grid() -> void:
 func _resize_grid() -> void:
 	if _grid == null:
 		return
-	_grid.columns = clampi(int(size.x / (260.0 * Settings.ui_scale())), 2, 5)
+	_grid.columns = clampi(int(size.x / (300.0 * Settings.ui_scale())), 2, 4)
 
 func _open(game: Variant) -> void:
 	Audio.play_sfx("whoosh")

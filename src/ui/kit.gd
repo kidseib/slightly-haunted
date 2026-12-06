@@ -32,13 +32,13 @@ static func spacer() -> Control:
 	return spacer
 
 static func tap_size() -> float:
-	return 76.0 * Settings.ui_scale()
+	return 92.0 * Settings.ui_scale()
 
 static func big_button(text: String, accent: Color) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(0, 84.0 * Settings.ui_scale())
-	button.add_theme_font_size_override("font_size", int(26 * Settings.ui_scale()))
+	button.custom_minimum_size = Vector2(0, 100.0 * Settings.ui_scale())
+	button.add_theme_font_size_override("font_size", int(30 * Settings.ui_scale()))
 	button.add_theme_color_override("font_color", Palette.INK)
 	button.add_theme_stylebox_override("normal", box(accent, 22))
 	button.add_theme_stylebox_override("hover", box(accent.lightened(0.1), 22))

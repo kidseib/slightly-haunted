@@ -13,17 +13,21 @@ Nothing ships as a placeholder.
 - [x] Versioned saves with migration and atomic writes
 - [x] Headless test harness (run as `res://tests/tests.tscn`)
 - [x] GitHub Actions workflow (tests + debug APK + prerelease)
-- [x] First APK built in CI and published on the `v0.1` prerelease
 
-## Phase 1 — First playable release (mostly built)
+## Phase 1 — First playable release
 
 - [x] Coloring Studio (Doodle): 8 pages, fill + brush, undo, gallery
 - [x] Beat Lab: 12 original characters, 7 slots, spooky switch, saved mixes
 - [x] Hub: coins, gallery, cosmetics, settings, grown-ups corner
 - [x] Water Sort: 20 solvable levels, undo, no timer
 - [x] Monster Rush: endless lanes, swipe/tap, comic fails, coins
-- [ ] Retune the UI to real dp, with 64 dp targets and pre-reader text
-- [ ] Acceptance on a real phone: installable APK, saves survive restart
+- [x] Boo Crew: endless three-lane shooter, grow and keep the parade
+- [x] Touch pass: 640-wide design, big UI on, 92-unit controls, wrapped palettes
+- [x] Soft sound pass: quiet default, one grown-up toggle
+- [x] Schema 2 saves: one-time migration to the new touch and audio defaults
+- [ ] Acceptance on a real phone: installable APK, saves survive restart,
+      speaker loudness and touch feel confirmed
+- [ ] Beat Lab drag a character onto a chosen pod
 
 ## Phase 2 — Sandbox
 
@@ -32,8 +36,9 @@ Nothing ships as a placeholder.
 
 ## Phase 3 — Arcade
 
-- Monster Mayhem: multiplier gates, crowd runner
+- Monster Mayhem: multiplier gates, another crowd runner
 - More Monster Rush obstacles, costumes and comic fails
+- Boo Crew extra enemy kinds, a second road and crew abilities
 
 ## Phase 4 — Brain
 
@@ -54,5 +59,5 @@ Nothing ships as a placeholder.
 
 - Automated testing on every change; visual inspection of changed screens
 - Save migration tests before every release
-- Performance budget checks recorded in MISSION_STATE.md
+- Real-device acceptance before claiming touch, audio or performance
 - APK prerelease per milestone with changelog

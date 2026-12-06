@@ -4,9 +4,10 @@ Resumable state for a fresh agent with no conversation history.
 
 ## Current milestone
 
-**Phase 0 — complete.** The APK is built in CI, published on `v0.1` and now the
-fixes are on `main` (`cdaaca6`) with 757 passing checks. The next release blocker
-is the dp retune named by the first audit, not another game.
+**Phase 1 — five games, 872 checks.** `main` has 640-wide touch layout, quiet
+audio, a persistent Boo Crew run, and schema 2 saves. The APK for `v0.2.0` is
+built in CI. Nothing has been installed on a physical Android phone yet; that is
+the next acceptance step, not another game.
 
 ## Environment facts (this workspace)
 
@@ -16,86 +17,79 @@ is the dp retune named by the first audit, not another game.
 - The test suite MUST be run as the scene `res://tests/tests.tscn`, not with
   `--script`: autoload globals do not resolve in `--script` mode.
 - `--import` must be re-run after adding classes or moving files; the project
-  global class cache (`.godot/global_script_class_cache.cfg`) is what resolves
-  `class_name` types.
+  global class cache is what resolves `class_name` types.
 - The Godot binary prints a harmless `libfontconfig` warning; it still runs.
 - **No GL rendering in this sandbox.** Xvfb + Mesa starts X, but Godot's EGL/GL
   path segfaults here. There are NO rendered screenshots from this machine.
   Visual verification requires a real device or a desktop.
 - No Java, no Android SDK, no `gh` CLI. APK builds happen in GitHub Actions.
-- No git remote credentials in this workspace. Commits to GitHub are made with the
-  GitHub integration tools (`GITHUB_COMMIT_MULTIPLE_FILES`).
+- No git remote credentials. Commits to GitHub use the GitHub integration tools.
 
 ## CI history
 
 | Run | Commit | Result |
 |---|---|---|
-| 47604119225 | 99ca090 | test job passed; APK job failed at `android-actions/setup-android` license step |
-| 47605004320 | 032ecee | test job passed; APK job failed at export-template install (4.7.2 has a top-level `templates/` layout) |
-| 47606176509 | ed882f7 | test and APK jobs passed; APK artifact uploaded; `v0.1` asset published |
-| 47606914586 | bede471 | test and APK jobs passed with the first fixes and docs |
+| 47604119225 | 99ca090 | test passed; APK job failed at the SDK license step |
+| 47605004320 | 032ecee | test passed; APK failed at export-template install |
+| 47606176509 | ed882f7 | test and APK passed; `v0.1` asset published |
+| 47606914586 | bede471 | test and APK passed with the first fixes and docs |
+| 47607359543 | 17bd174 | test and APK passed; `v0.1.1` release published |
+| 47608520506 | a817aa1 | Build run started for `v0.1.2`; no published release |
+
+## Releases
+
+- `v0.1.1` is the latest **published** prerelease. Its APK predates the
+  save-before-leave and grown-ups fixes.
+- `v0.1.2` is a tag only; the tag build did not produce a published release
+  and that generated APK is not the latest download.
+- `v0.2.0` is the release for this change: 640-wide touch, quiet audio, Boo
+  Crew and schema 2 saves. Its APK is built from the tag.
 
 ## Verified so far
 
-- Project imports cleanly headless (no parse errors).
-- Headless suite: saves defaults/migration/normalise, save round-trip, restore
-  points, wallet, catalog, game discovery, coloring page integrity and hit
-  testing, synthesized audio, Water Sort structure and all 20 levels proved
-  solvable, and a layout audit of hub buttons.
-- Test and APK jobs pass in GitHub Actions; the APK can be downloaded.
-- All first-fix changes are on `main`: Android back, confirm and grown-ups
-  overlays through Router, gallery drafts, restore points, Music setting, room
-  backdrop, Water Sort glyph undo and level voice line, Monster Rush sparkle,
-  grown-ups single hold. The suite covers the restore-point exclusion and the
-  level voice line; back, overlays and audio are code-reviewed, not unit-tested.
+- Headless suite: **872 passed, 0 failed**.
+- Saves defaults, schema 1→2 migration, normalise, round-trip, restore points,
+  wallet, catalog, game discovery.
+- Coloring pages and hit testing; synthesized audio; all 20 Water Sort levels
+  proved solvable; grown-ups formatting.
+- Boo Crew rules, actual tap firing, pop and rescue growth, edge-lane fan,
+  pause/resume of a run, and 640-wide right-edge fitting for hub, settings,
+  Coloring and Beat Lab.
+- Quiet constants: Master −8 dB quiet, −2 normal; interface −10 dB; Beat Lab
+  −14 dB.
+- A ~65 dp target at 1080 px and 2.75 px/dp on a 640-wide canvas.
 
 ## Unverified (must not be claimed)
 
 - Any frame rate, touch latency, audio latency or battery figure on hardware.
+- Speaker loudness; the quietness is a constant and a test, not a listening test.
 - Whether the game feels good on a real phone: swipe tuning, tap sizes, thumb
-  reach.
+  reach. A 640-wide design is larger than the old 1280 one, but only a device
+  can confirm the feel.
 - The APK has never been installed or launched on a physical Android device.
-- Install behaviour on the user's older phone (Android 8+ assumed).
+- No screenshot of the new layout or Boo Crew has been rendered or inspected.
 
-## Awaiting the first audit fix: dp sizing
+## Remaining work
 
-The first audit found the UI is sized in 1280×720 virtual units, not dp. On a
-1080-px-wide phone one unit is about 0.31 dp, so a 76-unit button is about 23 dp,
-below the 64 dp design target. The layout audit measures units, so it cannot catch
-this. Retuning every screen to dp, with one shared screen scaffold and a shared
-backdrop, is the next release blocker and should be paired with the first physical
-install. Remaining smaller audit items: Beat Lab drag to a chosen pod (next
-iteration), dead code cleanup, and stronger shop/confirm/gallery coverage.
+1. Install the `v0.2.0` APK on the target phone. Record real observations in
+   this file: install, launch, touch targets, loudness, frame rate, audio
+   latency.
+2. Beat Lab: drag a character onto a chosen pod, not just replace the last pod.
+3. Shared screen scaffold: the back/coin/HUD pattern repeats in Monster Rush
+   and Boo Crew; one shell would remove that duplication.
+4. Next games: Monster Pets (no suffering), Block World, Monster Mayhem.
+5. Stronger shop/confirm/gallery coverage.
 
 ## Decisions log
 
 | Date | Decision | Why |
 |---|---|---|
-| 2026-12-06 | Godot 4.7.2, Compatibility renderer | Long-term 2D+3D platform, physics/crowds/particles needed |
-| 2026-12-06 | Games are top-level folders with `manifest.tres`; hub discovers `res://games/*/manifest.tres` | Adding a game must not touch hub or other games |
-| 2026-12-06 | All art procedural (drawn in code) | Small APK, no licensing risk, consistent style |
-| 2026-12-06 | All audio synthesized at runtime | No sample licensing, no audio files, tiny APK |
-| 2026-12-06 | Music stems scheduled to the next bar | Hides Godot's Android trigger latency; keeps stems in sync |
+| 2026-12-06 | Godot 4.7.2, Compatibility renderer | Long-term 2D+3D platform |
+| 2026-12-06 | Games are top-level folders with `manifest.tres`; hub discovers them | Adding a game must not touch hub or other games |
+| 2026-12-06 | All art procedural, all audio synthesized | Small APK, no licensing, consistent style |
+| 2026-12-06 | Music stems scheduled to the next bar | Hides Godot's Android trigger latency |
 | 2026-12-06 | Saves: one versioned `user://` JSON, atomic, namespaced per game | Must survive updates; per-game isolation |
 | 2026-12-06 | Tests run as a scene, not `--script` | `--script` mode has no autoloads |
-| 2026-12-06 | Numeric JSON fields coerced after load | JSON reads whole numbers back as floats; keeps coins across updates |
-| 2026-12-06 | No ads, purchases, accounts, network, streaks, waiting | Non-negotiable mission rules |
-| 2026-12-06 | Prerelease APKs are debug-signed | Installable for testing without any signing secret |
-| 2026-12-06 | Layers live in Router, not in each screen | Android back has one owner |
-
-## Next actions
-
-1. Retune the UI to real dp, with a shared screen scaffold and a 64 dp target,
-   and make the layout audit compute dp from the real viewport.
-2. Install the `v0.1.1` APK on the target phone. Record real device
-   observations in this file: install, launch, touch targets, frame rate, audio
-   latency.
-3. Tune Monster Rush swipe/tap thresholds on the device.
-4. Next games: Monster Pets (pet room, no suffering), Block World (2D creative).
-5. Beat Lab: drag a character to a chosen pod, and add shop/confirm/gallery
-   coverage.
-
-## Open questions for the user
-
-- Exact phone model and Android version for the dp/audio target.
-- Whether a code-signing key for store-ready builds should be set up later.
+| 2026-12-06 | 640×360 design canvas, big UI on by default | Doubles physical units so touch targets reach phone scale |
+| 2026-12-06 | Quiet audio on by default, one toggle to turn it up | A child is never surprised by a loud tap |
+| 2026-12-06 | Boo Crew saves its run, not only its best | A pause must not erase the parade |

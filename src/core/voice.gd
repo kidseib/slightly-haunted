@@ -36,6 +36,7 @@ const LINES := {
 	"beatlab": "Tap a monster to hear its sound.",
 	"watersort": "Tap a tube, then tap another tube.",
 	"monsterrun": "Swipe to move.",
+	"boocrew": "Tap a lane to boo. Every bopped grump joins you.",
 	"saved": "Saved! You can find it in your gallery.",
 	"level": "You finished it! Here comes another one.",
 	"coins": "You earned coins.",

@@ -32,6 +32,10 @@ func _run() -> void:
 	_test_synth()
 	_test_sort_structure()
 	_test_sort_puzzles()
+	_test_crew_rules()
+	_test_comfort()
+	await _test_boocrew_play()
+	await _test_design_fit()
 	await _test_grownups()
 	await _test_hub_layout()
 
@@ -71,7 +75,10 @@ func _test_saves_migration() -> void:
 	Saves.data = {"version": 0, "coins_total": 42}
 	Saves._migrate()
 	_check("migration.coins", int(Saves.data.get("coins", -1)) == 42)
-	_check("migration.version", int(Saves.data.get("version", 0)) == 1)
+	_check("migration.version", int(Saves.data.get("version", 0)) == Saves.SCHEMA_VERSION, str(Saves.data.get("version")))
+	var migrated: Dictionary = Saves.data.get("settings", {})
+	_check("migration.big_ui", bool(migrated.get("big_ui", false)))
+	_check("migration.quiet", bool(migrated.get("quiet", false)))
 	_check("migration.settings", Saves.data.get("settings") is Dictionary)
 	_check("migration.gallery", Saves.data.get("gallery") is Array)
 	_check("migration.drops_old_key", not Saves.data.has("coins_total"))
@@ -158,7 +165,7 @@ func _test_games() -> void:
 	var ids: Array = []
 	for game: Variant in Games.all():
 		ids.append(String(game.get("id")))
-	for wanted: String in ["coloring", "beatlab", "watersort", "monsterrun"]:
+	for wanted: String in ["coloring", "beatlab", "watersort", "monsterrun", "boocrew"]:
 		_check("games.has_%s" % wanted, ids.has(wanted), str(ids))
 	for game: Variant in Games.all():
 		var path := String(game.get("scene_path"))
@@ -260,6 +267,205 @@ func _expected_colors(level: int) -> int:
 		return 5
 	return 6
 
+# --- boo crew rules ---------------------------------------------------------
+
+func _test_crew_rules() -> void:
+	_check("crew.lanes", CrewRules.LANES == 3)
+	_check("crew.clamp_low", CrewRules.clamp_lane(-4) == 0)
+	_check("crew.clamp_high", CrewRules.clamp_lane(9) == 2)
+	_check("crew.drag_none", CrewRules.lane_for_drag(1, 10.0) == 1)
+	_check("crew.drag_right", CrewRules.lane_for_drag(1, 90.0) == 2)
+	_check("crew.drag_left", CrewRules.lane_for_drag(1, -90.0) == 0)
+	_check("crew.bullets_start", CrewRules.bullets(1) == 1)
+	_check("crew.bullets_six", CrewRules.bullets(6) == 2)
+	_check("crew.bullets_cap", CrewRules.bullets(60) == 3)
+	_check("crew.faster", CrewRules.shot_interval(20) < CrewRules.shot_interval(1))
+	_check("crew.hit", CrewRules.hit(Vector2(10, 10), Vector2(12, 12), 5.0))
+	_check("crew.miss", not CrewRules.hit(Vector2(10, 10), Vector2(40, 40), 5.0))
+	_check("crew.pop_gain", CrewRules.pop_gain("sock") == 2 and CrewRules.pop_gain("grump") == 1)
+	_check("crew.big_gain", CrewRules.pop_gain("big") == 3)
+	_check("crew.hit_points", CrewRules.hit_points("big") == 2 and CrewRules.hit_points("gate") == 2 and CrewRules.hit_points("grump") == 1)
+	_check("crew.grows", CrewRules.army_after_pop(4, "grump") == 5)
+	_check("crew.rescue_grows", CrewRules.army_after_rescue(4, "sock") == 6)
+	_check("crew.max", CrewRules.army_after_pop(CrewRules.MAX_ARMY, "sock") == CrewRules.MAX_ARMY)
+	_check("crew.milestone", CrewRules.milestone(13) == 10 and CrewRules.milestone(15) == 15)
+	var lines := {}
+	for army: int in [5, 10, 15, 20, 25, 30, 35, 40, 45]:
+		var line := CrewRules.milestone_line(army)
+		_check("crew.line_%d" % army, not line.is_empty(), line)
+		lines[line] = true
+	_check("crew.lines_distinct", lines.size() >= 8, str(lines.size()))
+	_check("crew.no_line_before_five", CrewRules.milestone_line(4).is_empty())
+
+# --- comfort ----------------------------------------------------------------
+
+func _test_comfort() -> void:
+	# Test the shipped defaults rather than the developer's current choice:
+	# turning Soft sounds off must not fail the suite.
+	var real := Saves.data
+	Saves.data = Saves.default_data()
+	Saves._normalise()
+	_check("comfort.big_ui_default", bool(Settings.DEFAULTS.get("big_ui", false)))
+	_check("comfort.quiet_default", bool(Settings.DEFAULTS.get("quiet", false)))
+	_check("comfort.master_db", Settings.master_db() <= -7.0, str(Settings.master_db()))
+	_check("comfort.sfx_quiet", Audio._players.size() > 0 and Audio._players[0].volume_db <= -9.0)
+	var width := float(ProjectSettings.get_setting("display/window/size/viewport_width", 1280))
+	_check("comfort.viewport", width <= 640.0, str(width))
+	var unit := 1080.0 / width
+	var target := 92.0 * Settings.ui_scale() * unit / 2.75
+	_check("comfort.target_dp", target >= 64.0, "%.0f dp" % target)
+	Saves.data = real
+	Saves._normalise()
+
+# --- boo crew play ----------------------------------------------------------
+
+func _test_boocrew_play() -> void:
+	Saves.ns("boocrew").erase("run")
+	var game := Control.new()
+	game.set_script(load("res://games/boocrew/boocrew.gd"))
+	var size := Vector2(640, 1138)
+	game.size = size
+	get_tree().root.add_child(game)
+	game.size = size
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var touch := InputEventScreenTouch.new()
+	touch.position = Vector2(320, 800)
+	touch.pressed = true
+	game._gui_input(touch)
+	touch.pressed = false
+	game._gui_input(touch)
+	var shots: Array = game.get("_shots")
+	_check("crewplay.tap_fires", shots.size() >= 1, str(shots.size()))
+
+	var enemies: Array = game.get("_enemies")
+	enemies.append({"kind": "grump", "lane": 1, "y": 400.0, "pace": 1.0, "wobble": 0.0})
+	var before := int(game.get("_army"))
+	game.call("_pop_enemy", enemies.size() - 1)
+	var after := int(game.get("_army"))
+	_check("crewplay.pop_grows", after == before + 1, "%d %d" % [before, after])
+
+	# At an edge lane a three-bullet fan must never duplicate a lane.
+	game.set("_army", 12)
+	(game.get("_shots") as Array).clear()
+	game.call("_fire", 0)
+	var edge_shots: Array = game.get("_shots")
+	var lanes := {}
+	for shot: Dictionary in edge_shots:
+		lanes[int(shot["lane"])] = true
+	_check("crewplay.edge_not_empty", edge_shots.size() >= 2, str(edge_shots.size()))
+	_check("crewplay.edge_unique", lanes.size() == edge_shots.size(), "%d vs %d" % [lanes.size(), edge_shots.size()])
+
+	var ground := size.y - 128.0 * Settings.ui_scale()
+	enemies.append({"kind": "sock", "lane": 1, "y": ground + 4.0, "pace": 1.0, "wobble": 0.0})
+	var rescue_from := int(game.get("_army"))
+	game.call("_rescue", enemies.size() - 1)
+	var rescue_to := int(game.get("_army"))
+	_check("crewplay.rescue_grows", rescue_to == rescue_from + 2, "%d %d" % [rescue_from, rescue_to])
+
+	var coins_before := int(game.get("_coins"))
+	enemies.append({"kind": "gate", "lane": 1, "y": ground + 4.0, "pace": 1.0, "hp": 2, "wobble": 0.0})
+	game.set("_jump", 0.0)
+	game.call("_rescue", enemies.size() - 1)
+	_check("crewplay.gate_coins", int(game.get("_coins")) == coins_before + 2, str(game.get("_coins")))
+	var after_gate := int(game.get("_army"))
+	enemies.append({"kind": "gate", "lane": 1, "y": ground + 4.0, "pace": 1.0, "hp": 2, "wobble": 0.0})
+	game.set("_jump", 30.0 * Settings.ui_scale())
+	game.call("_rescue", enemies.size() - 1)
+	_check("crewplay.gate_hop_no_crew", int(game.get("_army")) == after_gate)
+
+	enemies.append({"kind": "big", "lane": 1, "y": 400.0, "pace": 1.0, "hp": 2, "wobble": 0.0})
+	var big_before := int(game.get("_army"))
+	var big_index := enemies.size() - 1
+	game.call("_hit_enemy", big_index)
+	_check("crewplay.big_first_hit", int(game.get("_army")) == big_before and enemies.size() > big_index)
+	game.call("_hit_enemy", big_index)
+	_check("crewplay.big_grows", int(game.get("_army")) == big_before + 3, str(game.get("_army")))
+
+	game.set("_jump", 0.0)
+	game.set("_jump_v", 0.0)
+	game.call("_jump_now")
+	_check("crewplay.hop_input", float(game.get("_jump")) > 0.0)
+
+	game.set("_army", 7)
+	game.set("_time", 12.5)
+	game.call("save_before_leave")
+	game.queue_free()
+	await get_tree().process_frame
+
+	var resumed := Control.new()
+	resumed.set_script(load("res://games/boocrew/boocrew.gd"))
+	resumed.size = size
+	get_tree().root.add_child(resumed)
+	resumed.size = size
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("crewplay.resume_army", int(resumed.get("_army")) == 7, str(resumed.get("_army")))
+	_check("crewplay.resume_time", absf(float(resumed.get("_time")) - 12.5) < 0.2, str(resumed.get("_time")))
+	resumed.queue_free()
+	await get_tree().process_frame
+	Saves.ns("boocrew").erase("run")
+
+# --- design fit -------------------------------------------------------------
+
+func _test_design_fit() -> void:
+	var size := Vector2(640, 1138)
+	var hub := Control.new()
+	hub.set_script(load("res://src/hub/hub.gd"))
+	hub.size = size
+	get_tree().root.add_child(hub)
+	hub.size = size
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var buttons: Array = []
+	_collect_buttons(hub, buttons)
+	_check("fit.hub_buttons", buttons.size() >= 6, str(buttons.size()))
+	for button: Control in buttons:
+		var right := button.global_position.x + button.size.x
+		_check("fit.hub_right", right <= size.x + 1.0, "%s %.0f" % [button.name, right])
+	hub.queue_free()
+	await get_tree().process_frame
+
+	var settings := Control.new()
+	settings.set_script(load("res://src/hub/settings_screen.gd"))
+	settings.size = Vector2(640, 360)
+	get_tree().root.add_child(settings)
+	settings.size = Vector2(640, 360)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var rows: Array = []
+	_collect_buttons(settings, rows)
+	_check("fit.settings_buttons", rows.size() >= 6, str(rows.size()))
+	for button: Control in rows:
+		var right := button.global_position.x + button.size.x
+		_check("fit.settings_right", right <= 641.0, "%s %.0f" % [button.name, right])
+	settings.queue_free()
+	await get_tree().process_frame
+
+	for pair: Array in [
+		["res://games/coloring/coloring.gd", "coloring", Vector2(640, 1138), 4],
+		["res://games/beatlab/beatlab.gd", "beatlab", Vector2(640, 1138), 4],
+		["res://src/hub/grownups.gd", "grownups", Vector2(640, 360), 3],
+		["res://src/hub/shop.gd", "shop", Vector2(640, 360), 4],
+	]:
+		var screen := Control.new()
+		screen.set_script(load(String(pair[0])))
+		var fit_size: Vector2 = pair[2]
+		screen.size = fit_size
+		get_tree().root.add_child(screen)
+		screen.size = fit_size
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var screen_buttons: Array = []
+		_collect_buttons(screen, screen_buttons)
+		_check("fit.%s_buttons" % pair[1], screen_buttons.size() >= int(pair[3]), str(screen_buttons.size()))
+		for button: Control in screen_buttons:
+			var right := button.global_position.x + button.size.x
+			_check("fit.%s_right" % pair[1], right <= 641.0, "%s %.0f" % [button.name, right])
+		screen.queue_free()
+		await get_tree().process_frame
+
 # --- grown-ups --------------------------------------------------------------
 
 func _test_grownups() -> void:
@@ -283,7 +489,7 @@ func _collect_labels(node: Node, out: Array) -> void:
 	for child in node.get_children():
 		if child is Label:
 			out.append(child)
-	_collect_labels(child, out)
+		_collect_labels(child, out)
 
 # --- layout -----------------------------------------------------------------
 

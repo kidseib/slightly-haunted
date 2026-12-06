@@ -11,7 +11,7 @@ func _ready() -> void:
 	flat = true
 	focus_mode = Control.FOCUS_NONE
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var side := 76.0 * Settings.ui_scale()
+	var side := 92.0 * Settings.ui_scale()
 	custom_minimum_size = Vector2(side, side)
 	pivot_offset = custom_minimum_size * 0.5
 	button_down.connect(_on_down)

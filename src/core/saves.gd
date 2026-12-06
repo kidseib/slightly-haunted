@@ -5,7 +5,7 @@ extends Node
 ## Every schema change must bump SCHEMA_VERSION and add a step to _migrate().
 ## Migration is tested before every release (see tests/run_tests.gd).
 
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
 const DIR := "user://saves"
 const PATH := "user://saves/save.json"
 const TMP := "user://saves/save.tmp.json"
@@ -54,7 +54,8 @@ func default_data() -> Dictionary:
 			"music": true,
 			"voice": false,
 			"reduced_motion": false,
-			"big_ui": false,
+			"big_ui": true,
+			"quiet": true,
 		},
 		"seen": [],
 	}
@@ -131,7 +132,16 @@ func _migrate() -> void:
 			data["settings"] = default_data()["settings"]
 		if not data.has("gallery") or typeof(data["gallery"]) != TYPE_ARRAY:
 			data["gallery"] = []
-		data["version"] = 1
+		data["version"] = 2
+	if version < 2:
+		# v0.1.x shipped with big_ui off and no quiet setting. This release
+		# makes touch targets and gentler audio the default for everyone.
+		var settings_value: Variant = data.get("settings", {})
+		var settings: Dictionary = settings_value if settings_value is Dictionary else {}
+		settings["big_ui"] = true
+		settings["quiet"] = true
+		data["settings"] = settings
+		data["version"] = 2
 
 ## Repair anything missing or the wrong type, without ever dropping known data.
 func _normalise() -> void:
@@ -143,6 +153,13 @@ func _normalise() -> void:
 	for key in base.keys():
 		if not data.has(key) or typeof(data[key]) != typeof(base[key]):
 			data[key] = base[key]
+	# Add new settings keys without dropping a choice a grown-up already made,
+	# except the one-time migration above.
+	var settings: Dictionary = data["settings"]
+	var default_settings: Dictionary = base["settings"]
+	for key in default_settings.keys():
+		if not settings.has(key):
+			settings[key] = default_settings[key]
 	if data["gallery"] is Array and data["gallery"].size() > GALLERY_LIMIT:
 		data["gallery"].resize(GALLERY_LIMIT)
 	for item in data["gallery"]:

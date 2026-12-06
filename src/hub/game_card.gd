@@ -14,7 +14,7 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
 	clip_contents = false
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	custom_minimum_size = Vector2(0, 216.0 * Settings.ui_scale())
+	custom_minimum_size = Vector2(0, 228.0 * Settings.ui_scale())
 	mouse_entered.connect(func() -> void: _animate(1.0))
 	mouse_exited.connect(func() -> void: _animate(0.0))
 	button_down.connect(func() -> void: Audio.play_sfx("tap"))

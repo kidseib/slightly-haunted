@@ -14,13 +14,24 @@ func _ready() -> void:
 
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", Kit.box(Palette.PAPER, 28))
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(560, 0) * Settings.ui_scale()
+	# Never wider than the 640-wide phone canvas, and the long parent text
+	# scrolls instead of pushing the close button off a 360-high screen.
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var pad := int(18 * Settings.ui_scale())
+	panel.offset_left = pad
+	panel.offset_right = -pad
+	panel.offset_top = pad
+	panel.offset_bottom = -pad
 	add_child(panel)
 
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+
 	var column := VBoxContainer.new()
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 14)
-	panel.add_child(column)
+	scroll.add_child(column)
 
 	var title := Kit.label("For grown-ups", int(28 * Settings.ui_scale()), Palette.INK)
 	column.add_child(title)
@@ -29,7 +40,7 @@ func _ready() -> void:
 	body.add_theme_font_size_override("font_size", int(17 * Settings.ui_scale()))
 	body.add_theme_color_override("font_color", Palette.INK_SOFT)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.custom_minimum_size = Vector2(520, 0) * Settings.ui_scale()
+	body.custom_minimum_size = Vector2(0, 0)
 	body.text = ("Slightly Haunted is a free, offline play app for children. " \
 		+ "There are no ads, no purchases, no accounts, no tracking and it never " \
 		+ "needs the internet. Nothing is locked behind waiting or lives.\n\n" \
@@ -41,7 +52,7 @@ func _ready() -> void:
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	var backup := Kit.big_button("Make a backup", Palette.candy(2))
+	var backup := Kit.big_button("Backup", Palette.candy(2))
 	backup.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	backup.pressed.connect(func() -> void:
 		var path := Saves.make_backup()
@@ -50,7 +61,7 @@ func _ready() -> void:
 	)
 	row.add_child(backup)
 
-	var restore := Kit.big_button("Restore last backup", Palette.candy(1))
+	var restore := Kit.big_button("Restore", Palette.candy(1))
 	restore.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	restore.pressed.connect(_restore)
 	row.add_child(restore)
@@ -63,8 +74,6 @@ func _ready() -> void:
 	)
 	column.add_child(close)
 
-	await get_tree().process_frame
-	panel.position = (size - panel.size) * 0.5
 
 func _restore() -> void:
 	Confirm.ask(self, "Replace everything with the last backup?", func() -> void:
