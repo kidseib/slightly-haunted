@@ -97,12 +97,22 @@ jobs:
             mv ".tools/Godot_v${GODOT_VERSION}-stable_linux.x86_64" .tools/godot
             chmod +x .tools/godot
           fi
-          mkdir -p ~/.local/share/godot/export_templates
-          if [ ! -d "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ]; then
+          DEST="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          if [ ! -d "$DEST" ]; then
             curl -fsSL -o /tmp/templates.tpz \
               "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            rm -rf /tmp/templates
             unzip -q /tmp/templates.tpz -d /tmp/templates
-            mv "/tmp/templates/templates/${GODOT_VERSION}.stable" "$HOME/.local/share/godot/export_templates/"
+            mkdir -p "$DEST"
+            # Some releases nest the version folder, 4.7.2 puts templates/ at
+            # the top level. Copy whichever is present into the version folder
+            # that Godot looks for.
+            if [ -d "/tmp/templates/templates/${GODOT_VERSION}.stable" ]; then
+              cp -R "/tmp/templates/templates/${GODOT_VERSION}.stable/." "$DEST/"
+            else
+              cp -R /tmp/templates/templates/. "$DEST/"
+            fi
+            ls "$DEST"
           fi
 
       - name: Import project
