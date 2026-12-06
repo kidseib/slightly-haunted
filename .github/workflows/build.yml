@@ -1,0 +1,121 @@
+name: Build
+
+## Automated verification and APK builds. This proves the project imports,
+## the headless test suite passes, and an APK can be produced. It does NOT prove
+## the app works on a physical Android device: touch feel, frame rate, audio
+## latency and real-device installs are separate, physical checks.
+##
+## No signing secrets are needed: prerelease APKs are debug-signed by Godot's
+## auto-generated debug keystore. Never commit a keystore, password or token.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.7.2"
+  ANDROID_PLATFORM: "34"
+
+jobs:
+  test:
+    name: Import and test (headless)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        uses: actions/cache@v4
+        with:
+          path: .tools/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Install Godot
+        if: hashFiles('.tools/godot') == ''
+        run: |
+          mkdir -p .tools
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d .tools
+          mv ".tools/Godot_v${GODOT_VERSION}-stable_linux.x86_64" .tools/godot
+          chmod +x .tools/godot
+
+      - name: Import project
+        run: .tools/godot --headless --path . --import
+
+      - name: Run tests
+        run: .tools/godot --headless --path . res://tests/tests.tscn
+
+  android:
+    name: Build Android APK
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platform-tools" "platforms;android-${ANDROID_PLATFORM}" "build-tools;${ANDROID_PLATFORM}.0.0"
+
+      - name: Cache Godot and export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tools/godot
+            ~/.local/share/godot/export_templates
+          key: godot-android-${{ env.GODOT_VERSION }}
+
+      - name: Install Godot and Android export templates
+        run: |
+          mkdir -p .tools
+          if [ ! -x .tools/godot ]; then
+            curl -fsSL -o /tmp/godot.zip \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -q /tmp/godot.zip -d .tools
+            mv ".tools/Godot_v${GODOT_VERSION}-stable_linux.x86_64" .tools/godot
+            chmod +x .tools/godot
+          fi
+          mkdir -p ~/.local/share/godot/export_templates
+          if [ ! -d "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ]; then
+            curl -fsSL -o /tmp/templates.tpz \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            unzip -q /tmp/templates.tpz -d /tmp/templates
+            mv "/tmp/templates/templates/${GODOT_VERSION}.stable" "$HOME/.local/share/godot/export_templates/"
+          fi
+
+      - name: Import project
+        run: .tools/godot --headless --path . --import
+
+      - name: Export APK
+        run: |
+          mkdir -p build
+          .tools/godot --headless --path . --export-debug "Android" build/slightly-haunted.apk
+          ls -lh build/
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: slightly-haunted-android
+          path: build/slightly-haunted.apk
+          if-no-files-found: error
+
+      - name: Publish prerelease
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          files: build/slightly-haunted.apk
+          body_path: CHANGELOG.md
