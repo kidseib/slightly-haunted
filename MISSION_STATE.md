@@ -4,9 +4,10 @@ Resumable state for a fresh agent with no conversation history.
 
 ## Current milestone
 
-**Phase 0 — Foundations.** Complete except for the first CI APK. Four games are
-playable, and the headless suite passes: `TESTS passed=754 failed=0` (the exact
-number changes as tests are added; the important part is `failed=0`).
+**Phase 0 — complete.** The first APK is built in CI and published on the `v0.1`
+prerelease, and the gameplay fixes below are on `main` with 757 passing checks.
+The next release blocker is the dp retune named by the first audit, not another
+game.
 
 ## Environment facts (this workspace)
 
@@ -26,26 +27,44 @@ number changes as tests are added; the important part is `failed=0`).
 - No git remote credentials in this workspace. Commits to GitHub are made with the
   GitHub integration tools (`GITHUB_COMMIT_MULTIPLE_FILES`).
 
+## CI history
+
+| Run | Commit | Result |
+|---|---|---|
+| 47604119225 | 99ca090 | test job passed; APK job failed at `android-actions/setup-android` license step |
+| 47605004320 | 032ecee | test job passed; APK job failed at export-template install (4.7.2 has a top-level `templates/` layout) |
+| 47606176509 | ed882f7 | test and APK jobs passed; APK artifact uploaded |
+| `v0.1` tag | ed882f7 | APK asset on the prerelease (28.5 MB, debug-signed) |
+
 ## Verified so far
 
 - Project imports cleanly headless (no parse errors).
-- Headless suite: saves defaults/migration/normalise, save round-trip, wallet,
-  catalog, game discovery (4 games load and are instantiable), coloring page
-  integrity and hit testing, synthesized audio (all sfx + all 12 characters),
-  Water Sort structure and **all 20 levels proved solvable** with the included
-  bounded solver, and a layout audit of hub buttons at 1080x1920 and 1920x1080.
-- Water Sort levels were additionally generated and proved solvable offline in
-  Python; the GDScript solver test re-proves them on every run.
-- Four games are playable: Coloring Studio, Beat Lab, Water Sort, Monster Rush.
+- Headless suite: saves defaults/migration/normalise, save round-trip, restore
+  points, wallet, catalog, game discovery, coloring page integrity and hit
+  testing, synthesized audio, Water Sort structure and all 20 levels proved
+  solvable, and a layout audit of hub buttons.
+- Test and APK jobs both pass in GitHub Actions; the APK can be downloaded.
+- The fixes on `main` (back, drafts, restore points, Music setting, room
+  backdrop, Water Sort undo/voice line, Monster Rush sparkle, grown-ups hold)
+  pass locally with 757 checks.
 
 ## Unverified (must not be claimed)
 
-- Any frame rate, touch latency, audio latency or battery figure on Android hardware.
-- Whether the game feels good on a real phone: swipe tuning, tap sizes, thumb reach.
-- The Android APK workflow has not run yet; the first APK has not been built.
+- Any frame rate, touch latency, audio latency or battery figure on hardware.
+- Whether the game feels good on a real phone: swipe tuning, tap sizes, thumb
+  reach.
+- The APK has never been installed or launched on a physical Android device.
 - Install behaviour on the user's older phone (Android 8+ assumed).
-- Nothing has been tested on a physical Android device. Automated tests are not a
-  substitute for a child playing it.
+
+## Awaiting the first audit fix: dp sizing
+
+The first audit found the UI is sized in 1280×720 virtual units, not dp. On a
+1080-px-wide phone one unit is about 0.31 dp, so a 76-unit button is about 23 dp,
+below the 64 dp design target. The layout audit measures units, so it cannot catch
+this. Retuning every screen to dp, with one shared screen scaffold and a shared
+backdrop, is the next release blocker and should be paired with the first physical
+install. Remaining smaller audit items: Beat Lab drag to a chosen pod (next
+iteration), dead code cleanup, and stronger shop/confirm/gallery coverage.
 
 ## Decisions log
 
@@ -60,20 +79,22 @@ number changes as tests are added; the important part is `failed=0`).
 | 2026-12-06 | Tests run as a scene, not `--script` | `--script` mode has no autoloads |
 | 2026-12-06 | Numeric JSON fields coerced after load | JSON reads whole numbers back as floats; keeps coins across updates |
 | 2026-12-06 | No ads, purchases, accounts, network, streaks, waiting | Non-negotiable mission rules |
-| 2026-12-06 | Signing keystore only in GitHub Actions secrets (not wired yet) | Never commit secrets |
 | 2026-12-06 | Prerelease APKs are debug-signed | Installable for testing without any signing secret |
+| 2026-12-06 | Layers live in Router, not in each screen | Android back has one owner |
 
 ## Next actions
 
-1. Push the repository, watch the first Actions run, fix anything CI reveals.
-2. Build the first debug APK artifact and publish a `v0.1` prerelease.
-3. Physically install on the target phone. Record real device observations in
-   this file: install, launch, touch targets, frame rate, audio latency.
-4. Tune Monster Rush swipe/tap thresholds on the device.
-5. Next games: Monster Pets (pet room, no suffering), Block World (2D creative).
+1. Retune the UI to real dp, with a shared screen scaffold and a 64 dp target,
+   and make the layout audit compute dp from the real viewport.
+2. Install the `v0.1` APK on the target phone. Record real device
+   observations in this file: install, launch, touch targets, frame rate, audio
+   latency. Tag `v0.1.1` with the fixes once CI is green.
+3. Tune Monster Rush swipe/tap thresholds on the device.
+4. Next games: Monster Pets (pet room, no suffering), Block World (2D creative).
+5. Beat Lab: drag a character to a chosen pod, and add shop/confirm/gallery
+   coverage.
 
 ## Open questions for the user
 
-- Exact phone model and Android version for the audio latency floor (currently
-  designed defensively for Android 8+ and low-end hardware).
+- Exact phone model and Android version for the dp/audio target.
 - Whether a code-signing key for store-ready builds should be set up later.

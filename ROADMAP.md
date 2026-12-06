@@ -3,7 +3,7 @@
 Milestones, in order. Each one ends with an installable APK and updated docs.
 Nothing ships as a placeholder.
 
-## Phase 0 — Foundations (built, first CI APK pending)
+## Phase 0 — Foundations (complete, first APK published)
 
 - [x] Repository, design docs, master plan
 - [x] Godot 4.7.2 project, autoload core (Saves, Settings, Wallet, Catalog, Audio,
@@ -12,8 +12,8 @@ Nothing ships as a placeholder.
 - [x] Hub shell with procedural monster and big-button UI
 - [x] Versioned saves with migration and atomic writes
 - [x] Headless test harness (run as `res://tests/tests.tscn`)
-- [x] GitHub Actions workflow written (tests + debug APK + release)
-- [ ] First APK artifact built in CI (workflow has not run yet)
+- [x] GitHub Actions workflow (tests + debug APK + prerelease)
+- [x] First APK built in CI and published on the `v0.1` prerelease
 
 ## Phase 1 — First playable release (mostly built)
 
@@ -22,6 +22,7 @@ Nothing ships as a placeholder.
 - [x] Hub: coins, gallery, cosmetics, settings, grown-ups corner
 - [x] Water Sort: 20 solvable levels, undo, no timer
 - [x] Monster Rush: endless lanes, swipe/tap, comic fails, coins
+- [ ] Retune the UI to real dp, with 64 dp targets and pre-reader text
 - [ ] Acceptance on a real phone: installable APK, saves survive restart
 
 ## Phase 2 — Sandbox

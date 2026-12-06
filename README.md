@@ -34,18 +34,17 @@ godot --headless --path . --import
 godot --headless --path . res://tests/tests.tscn   # headless test suite
 ```
 
-The test suite exits non-zero on failure. It covers saves, migration, the
-wallet, the catalog, all 20 Water Sort levels (solvability included), the
-coloring pages and their hit testing, synthesized audio, and a big-button
-layout audit at phone and tablet sizes.
+The test suite exits non-zero on failure. It covers saves, migration, restore
+points, the wallet, the catalog, all 20 Water Sort levels (solvability
+included), the coloring pages and their hit testing, synthesized audio, and a
+big-button layout audit at phone and tablet sizes.
 
-## Build an Android APK
+## Get the APK
 
-The APK is built in GitHub Actions (`.github/workflows/build.yml`): it runs the
-same headless tests, then exports a debug-signed APK and uploads it as an
-artifact; tag pushes (`v*`) also publish a prerelease. Debug-signed APKs install
-fine on a phone for testing. Store signing is a separate, later step and its key
-never enters this repository.
+A debug-signed APK is published on the [`v0.1` prerelease](https://github.com/kidseib/slightly-haunted/releases/tag/v0.1)
+and uploaded as a workflow artifact on every green `main` build. Debug-signed
+APKs install fine on a phone for testing. Store signing is a separate, later
+step and its key never enters this repository.
 
 ## Layout
 
@@ -65,10 +64,16 @@ it; no hub code changes. That is how the 30-game roadmap grows.
 
 ## Honest status
 
-Everything above is verified by the headless suite on this machine. It has not
-been run on a physical Android phone: touch feel, frame rate, audio latency and
-install behaviour are still to be tested on hardware. The APK workflow was
-written but has not run yet.
+Everything above is verified by the headless suite, and the APK is now built in
+CI and published as a prerelease. Nothing has been installed on a physical
+Android phone: touch feel, frame rate, audio latency and install behaviour are
+still to be tested on hardware.
+
+The screens are laid out in 1280×720 virtual units, not dp. On a phone that is
+about 0.3 dp per unit, so a 76-unit button is roughly 23 dp, below the design's
+64 dp target. Retuning the UI to real dp is the next release blocker and should
+be done together with the first physical install. The layout audit measures
+virtual units, so it cannot catch this; only a device can settle it.
 
 ## License
 
